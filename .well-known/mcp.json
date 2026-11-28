@@ -1,0 +1,10 @@
+{
+  "name": "Dark Money MCP",
+  "description": "MCP server for the Dark Money cashback club: list stores and cashback rates, get a member's tracked cashback link, and join Dark Money.",
+  "package": "dark-money-mcp",
+  "package_url": "https://www.npmjs.com/package/dark-money-mcp",
+  "registry_id": "io.github.jamesdamonstone/dark-money-mcp",
+  "skill": "https://darkmoney.strangefawkes.com/SKILL.md",
+  "llms": "https://darkmoney.strangefawkes.com/llms.txt",
+  "tools": ["list_programs", "get_cashback_link", "join_dark_money"]
+}

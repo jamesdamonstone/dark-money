@@ -1,0 +1,26 @@
+# Dark Money
+
+> Dark Money is a cashback club. Members shop through tracked links at 200+ stores and growing; the retailer pays a commission and members keep 70% of it as cashback, paid out once the confirmed balance reaches $20. Free to join. Founding offer: the first 25 members earn 100% of their first confirmed commission.
+
+## Key pages
+
+- [Home and join](https://darkmoney.strangefawkes.com/)
+- [Member app — store directory and cashback links](https://darkmoney.strangefawkes.com/app.html)
+- [Agent skill (SKILL.md)](https://darkmoney.strangefawkes.com/SKILL.md)
+
+## For agents
+
+- MCP server: npm package `dark-money-mcp` (Official MCP Registry ID `io.github.jamesdamonstone/dark-money-mcp`). Tools: `list_programs` (stores and member cashback rates, filterable by country), `get_cashback_link` (a member's tracked link for a store), `join_dark_money`.
+- SKILL.md alone is enough to work with Dark Money: it carries the rules and the tracked-link templates.
+
+## Checkout boundary rules
+
+- Agents route and prepare; the human member completes checkout personally — always.
+- Start from the member's tracked cashback link, in the same browser, and complete the purchase in that session.
+- Pause other coupon and cashback extensions first — the last click takes the credit.
+- No in-app checkout; buy on the merchant's own website.
+- Cashback posts after the retailer confirms the purchase; a returned or reversed purchase reverses its cashback.
+
+## Contact
+
+- james@strangefawkes.com

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0a0908" />
+<title>Dark Money — Get the App</title>
+<meta name="description" content="Cashback you can trust. 200+ stores and growing. Free to join." />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<style>
+  :root{
+    --bg:#0a0908; --panel:#14110d; --line:#2a241b;
+    --brass:#c9a35c; --brass-hi:#e8c987; --ink:#f2ead8; --muted:#a89c83;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Georgia,'Times New Roman',serif;
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:24px 18px;
+  }
+  .card{max-width:430px; width:100%; text-align:center;}
+  .mark{
+    width:92px; height:92px; margin:0 auto 18px; border-radius:50%;
+    border:2px solid var(--brass); outline:1px solid var(--line); outline-offset:5px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:34px; letter-spacing:2px; color:var(--brass-hi);
+  }
+  h1{font-size:30px; font-weight:normal; letter-spacing:.5px;}
+  h1 em{color:var(--brass-hi); font-style:italic;}
+  .sub{color:var(--muted); font-size:16px; line-height:1.55; margin:12px auto 6px; max-width:340px;}
+  .founding{
+    display:inline-block; margin:10px 0 4px; padding:6px 14px;
+    border:1px solid var(--brass); border-radius:999px;
+    color:var(--brass-hi); font-size:13.5px; letter-spacing:.4px;
+  }
+  .btns{margin-top:26px; display:flex; flex-direction:column; gap:12px;}
+  a.btn, button.btn{
+    display:block; width:100%; padding:16px 18px; border-radius:12px;
+    font-family:inherit; font-size:17px; text-decoration:none; cursor:pointer;
+    border:1px solid var(--line); background:var(--panel); color:var(--ink);
+    transition:border-color .15s, transform .1s;
+  }
+  a.btn:active, button.btn:active{transform:scale(.99);}
+  a.btn.primary{
+    background:linear-gradient(180deg,#d9b877,#b98f3e); color:#171208;
+    border-color:#8a6a2a; font-size:19px; font-weight:bold; letter-spacing:.3px;
+  }
+  a.btn:hover, button.btn:hover{border-color:var(--brass);}
+  .btn small{display:block; font-size:13px; font-weight:normal; opacity:.75; margin-top:3px; letter-spacing:0;}
+  .foot{margin-top:26px; color:var(--muted); font-size:13px; line-height:1.6;}
+  .foot a{color:var(--brass-hi);}
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="mark">DM</div>
+    <h1>Dark <em>Money</em></h1>
+    <p class="sub">Cashback you can trust — 200+ stores and growing, plus local spots. Free to join, pays out at $20.</p>
+    <span class="founding">Founding offer: first 25 members keep 100% of their first commission</span>
+    <div class="btns">
+      <a class="btn primary" href="app.html">Get the App — Free<small>Opens in your browser · add it to your home screen, no app store</small></a>
+      <a class="btn" href="index.html">How it works</a>
+      <button class="btn" id="shareBtn" type="button">Share Dark Money<small>Send this page to a friend</small></button>
+      <button class="btn" id="copyBtn" type="button">Copy the link<small>darkmoney.strangefawkes.com/get.html</small></button>
+    </div>
+    <p class="foot">A <a href="https://strangefawkes.com">StrangeFawkes</a> project · Newburgh, Indiana</p>
+  </main>
+<script>
+  var shareData = {
+    title: 'Dark Money',
+    text: 'Cashback you can trust — 200+ stores, free to join.',
+    url: 'https://darkmoney.strangefawkes.com/get.html'
+  };
+  document.getElementById('shareBtn').addEventListener('click', function(){
+    if (navigator.share) { navigator.share(shareData).catch(function(){}); }
+    else { copyLink(); }
+  });
+  function copyLink(){
+    var done = function(){
+      var b = document.getElementById('copyBtn');
+      var old = b.firstChild.textContent;
+      b.firstChild.textContent = 'Copied ✓';
+      setTimeout(function(){ b.firstChild.textContent = old; }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareData.url).then(done).catch(function(){ fallbackCopy(done); });
+    } else { fallbackCopy(done); }
+  }
+  function fallbackCopy(done){
+    var ta = document.createElement('textarea');
+    ta.value = shareData.url;
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e) {}
+    document.body.removeChild(ta);
+  }
+  document.getElementById('copyBtn').addEventListener('click', copyLink);
+</script>
+</body>
+</html>

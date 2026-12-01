@@ -753,6 +753,15 @@
             <p id="pwMsg" style="display:none"></p>
           </div>
 
+          <div id="verifyBox" style="display:none;margin-top:18px">
+            <label>Email confirmation</label>
+            <p style="margin:4px 0 8px;color:var(--ink-2);font-size:.92rem">Your email isn&rsquo;t confirmed yet &mdash; and a confirmed email is required before any payout. We can send a fresh confirmation link:</p>
+            <div class="member-row">
+              <button type="button" class="btn secondary small" id="verifyResendBtn">Resend confirmation email</button>
+            </div>
+            <p id="verifyMsg" style="display:none;margin:8px 0 0;color:var(--ink-2)"></p>
+          </div>
+
           <div id="emailBox" style="margin-top:18px">
             <label for="newEmail">Email address</label>
             <p style="margin:4px 0 8px;color:var(--ink-2);font-size:.92rem">Your current email is <strong id="curEmail" style="color:var(--ink)"></strong>. Changing it sends a verification link to the new address, and a notice to the old one.</p>
@@ -1386,6 +1395,8 @@
     hideWall();
     loginForm.style.display = 'none';
     memberBox.style.display = 'block';
+    var verifyBox = document.getElementById('verifyBox');
+    if (verifyBox) verifyBox.style.display = (member && member.email_verified === false) ? '' : 'none';
     if (member && typeof member.has_password === 'boolean') {
       var pwLabel = document.getElementById('pwLabel');
       var pwHint = document.getElementById('pwHint');
@@ -1585,6 +1596,30 @@
         pwBtn.disabled = false;
         pwBtn.textContent = 'Save password';
         msg.textContent = 'Couldn\u2019t reach the service \u2014 try again in a moment.';
+      });
+  });
+
+  var verifyResendBtn = document.getElementById('verifyResendBtn');
+  if (verifyResendBtn) verifyResendBtn.addEventListener('click', function(){
+    var msg = document.getElementById('verifyMsg');
+    verifyResendBtn.disabled = true;
+    fetch(API + '/resend-verification', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: '{}'
+    }).then(function(r){ return r.json(); })
+      .then(function(j){
+        verifyResendBtn.disabled = false;
+        if (msg) {
+          msg.style.display = '';
+          msg.textContent = (j && j.ok)
+            ? (j.already_verified ? 'Your email is already confirmed \u2014 you\u2019re all set.' : 'On its way \u2014 check your inbox in a bit, and your spam folder just in case.')
+            : 'That didn\u2019t go through \u2014 try again in a moment.';
+        }
+      })
+      .catch(function(){
+        verifyResendBtn.disabled = false;
+        if (msg) { msg.style.display = ''; msg.textContent = 'That didn\u2019t go through \u2014 try again in a moment.'; }
       });
   });
 

@@ -2191,6 +2191,10 @@
   });
   var isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
   if (isIOS) btn.hidden = false; // iOS has no beforeinstallprompt; the button shows the steps instead
+  if (isIOS && hint) { // show the steps up front; iOS users get no prompt to discover them from
+    hint.textContent = 'To install: tap the Share button in Safari, then "Add to Home Screen".';
+    hint.hidden = false;
+  }
   btn.addEventListener('click', function () {
     if (deferred) {
       deferred.prompt();

@@ -472,6 +472,7 @@
           <a class="btn btn-gold" href="#join" data-open-auth="join">Join free</a>
           <a class="btn btn-ghost" href="#stores">See the stores</a>
         </div>
+        <p id="iosInstall" hidden style="margin:20px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:.95rem;line-height:1.55;max-width:640px">On iPhone? To install Dark Money as an app: tap the <strong style="color:var(--text)">Share</strong> button in Safari, then <strong style="color:var(--text)">&ldquo;Add to Home Screen&rdquo;</strong>.</p>
       </div>
       <div class="hero-stats" role="list">
         <div class="stat" role="listitem"><b>200+</b><span>stores and growing — most of them online-only brands you can earn at today.</span></div>
@@ -1193,6 +1194,14 @@
       navigator.serviceWorker.register('sw.js').catch(function () { /* site works fine without it */ });
     });
   }
+  // iOS Safari has no install prompt: show the Share -> Add to Home Screen steps instead.
+  (function () {
+    var el = document.getElementById('iosInstall');
+    if (!el) return;
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (standalone) return;
+    if (/iphone|ipad|ipod/i.test(window.navigator.userAgent)) el.hidden = false;
+  })();
 </script>
 </body>
 </html>

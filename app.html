@@ -1061,6 +1061,23 @@
   function buildLink(template){
     return template.replace('{SID}', encodeURIComponent(currentSid()));
   }
+  // Click logging (Dec 1, 2026): tell the API a signed-in member tapped
+  // through to a store ("open") or copied their link ("copy").
+  // Fire-and-forget with keepalive — the store opens exactly as before,
+  // never waiting on this. Signed-out visitors send nothing.
+  function trackClick(storeName, kind){
+    try {
+      var t = '';
+      try { t = localStorage.getItem('dm_member_token') || sessionStorage.getItem('dm_member_token') || ''; } catch (e) {}
+      if (!t) return;
+      fetch('https://api.strangefawkes.com/api/click', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+        body: JSON.stringify({ store: storeName, kind: kind }),
+        keepalive: true
+      }).catch(function(){});
+    } catch (e) {}
+  }
   function esc(s){
     return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
@@ -1204,6 +1221,7 @@
     var copyBtn = e.target.closest('[data-copy]');
     if (copyBtn) {
       var cidx = copyBtn.getAttribute('data-copy');
+      trackClick(programs[cidx].name, 'copy');
       var link = refreshPanel(cidx);
       var done = function(){
         var el = document.getElementById('copied-' + cidx);
@@ -1220,6 +1238,7 @@
     var card = e.target.closest('.store');
     if (card) {
       var ci = card.getAttribute('data-idx');
+      trackClick(programs[ci].name, 'open');
       window.open(buildLink(programs[ci].template), '_blank', 'noopener');
     }
   });

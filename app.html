@@ -330,6 +330,13 @@
   #infoModal h3{margin:18px 0 6px;font-size:1rem;color:var(--ink)}
   #infoModal p{margin:0 0 8px;color:var(--ink-2);line-height:1.55}
   #infoModal .wall-btn{width:100%;margin-top:14px}
+  #adultModal{position:fixed;inset:0;z-index:400;background:rgba(6,9,14,.72);overflow-y:auto;padding:8vh 16px 24px}
+  #adultModal[hidden]{display:none}
+  #adultModal .modal-card{max-width:430px;margin:0 auto;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:24px}
+  #adultModal h2{margin:0 0 8px;font-size:1.25rem}
+  #adultModal p{margin:0 0 8px;color:var(--ink-2);line-height:1.55}
+  #adultModal .wall-btn{width:100%;margin-top:14px}
+  #adultModal .adult-cancel{display:block;width:100%;margin-top:10px;background:none;border:0;color:var(--ink-2);font:inherit;cursor:pointer;padding:6px;text-decoration:underline}
   /* ---- promo codes card ---- */
   .promo-card{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel)}
   .promo-card h3{margin:0;font-family:"Cinzel",serif;letter-spacing:.14em;text-transform:uppercase;font-size:.86rem;color:var(--brass-bright)}
@@ -391,6 +398,16 @@
         <p>Share your invite link from Account. Every 20 members you referred who complete a confirmed purchase adds a permanent +0.1% to your share, up to +5% more. Signing up alone doesn&rsquo;t count &mdash; a referral counts once they&rsquo;ve bought and the purchase is confirmed.</p>
         <p>Permanent means it never resets, even if your streak lapses. The two bonuses stack &mdash; and your share can never exceed 100% of the commission a purchase earns.</p>
         <button type="button" class="btn wall-btn" id="infoModalClose">Got it</button>
+      </div>
+    </div>
+
+    <!-- Adult gate: adult-category stores stay hidden until a member taps the Adult products button and confirms 18+. -->
+    <div id="adultModal" hidden role="dialog" aria-modal="true" aria-labelledby="adultModalTitle">
+      <div class="modal-card">
+        <h2 id="adultModalTitle">Adults only</h2>
+        <p>These stores sell adult products. Are you 18 or older?</p>
+        <button type="button" class="btn wall-btn" id="adultConfirm">Yes</button>
+        <button type="button" class="adult-cancel" id="adultCancel">No</button>
       </div>
     </div>
 
@@ -609,7 +626,6 @@
           <option value="Travel">Travel</option>
           <option value="Kids &amp; baby">Kids &amp; baby</option>
           <option value="Gifts">Gifts</option>
-          <option value="Adult">Adult</option>
           <option value="Services">Services</option>
           <option value="General">General</option>
         </select>
@@ -621,6 +637,7 @@
           <option value="ALL">All countries</option>
         </select>
         <button type="button" id="sbToggle" class="sb-toggle" aria-pressed="false">Small business</button>
+        <button type="button" id="adultToggle" class="sb-toggle" aria-pressed="false">Adult products</button>
       </div>
 
       <div class="how-line">
@@ -1102,6 +1119,13 @@
   var sortSel = document.getElementById('sortSel');
   var sbToggle = document.getElementById('sbToggle');
   var sbOnly = false;
+  var adultToggle = document.getElementById('adultToggle');
+  var adultModal = document.getElementById('adultModal');
+  var adultMode = false;
+  function exitAdultMode(){
+    adultMode = false;
+    adultToggle.setAttribute('aria-pressed', 'false');
+  }
   var countryNames = { US: 'the United States', GB: 'the United Kingdom', RO: 'Romania', SK: 'Slovakia' };
   function applyFilters(){
     var c = countrySel.value;
@@ -1114,11 +1138,15 @@
       var okCat = cat === 'ALL' || (card.getAttribute('data-cat') || '') === cat;
       var okSearch = !q || (card.getAttribute('data-name') || '').indexOf(q) !== -1 || (card.getAttribute('data-cat') || '').toLowerCase().indexOf(q) !== -1;
       var okSb = !sbOnly || card.getAttribute('data-sb') === '1';
-      var ok = okCountry && okCat && okSearch && okSb;
+      var isAdult = (card.getAttribute('data-cat') || '') === 'Adult';
+      var okAdult = adultMode ? isAdult : !isAdult;
+      var ok = okCountry && (adultMode || okCat) && okSearch && okSb && okAdult;
       card.style.display = ok ? '' : 'none';
       if (ok) shown++;
     });
-    if (cat !== 'ALL' && !q && !sbOnly) {
+    if (adultMode) {
+      storeCount.textContent = shown + (shown === 1 ? ' adult store · ' : ' adult stores · ') + programs.length + ' worldwide';
+    } else if (cat !== 'ALL' && !q && !sbOnly) {
       storeCount.textContent = shown + (shown === 1 ? ' store sells ' : ' stores sell ') + cat + ' \u00B7 ' + programs.length + ' worldwide';
     } else if (sbOnly && !q) {
       storeCount.textContent = shown + ' small businesses \u00B7 ' + programs.length + ' programs worldwide';
@@ -1153,13 +1181,25 @@
     applyFilters();
   }
   countrySel.addEventListener('change', applyFilters);
-  catSel.addEventListener('change', applyFilters);
+  catSel.addEventListener('change', function(){ if (adultMode) exitAdultMode(); applyFilters(); });
   sbToggle.addEventListener('click', function(){
     sbOnly = !sbOnly;
     sbToggle.setAttribute('aria-pressed', sbOnly ? 'true' : 'false');
     applyFilters();
   });
-  storeSearch.addEventListener('input', applyFilters);
+  adultToggle.addEventListener('click', function(){
+    if (adultMode) { exitAdultMode(); applyFilters(); return; }
+    adultModal.hidden = false;
+  });
+  document.getElementById('adultConfirm').addEventListener('click', function(){
+    adultModal.hidden = true;
+    adultMode = true;
+    adultToggle.setAttribute('aria-pressed', 'true');
+    applyFilters();
+  });
+  document.getElementById('adultCancel').addEventListener('click', function(){ adultModal.hidden = true; });
+  adultModal.addEventListener('click', function(e){ if (e.target === adultModal) adultModal.hidden = true; });
+  storeSearch.addEventListener('input', function(){ if (adultMode) exitAdultMode(); applyFilters(); });
   sortSel.addEventListener('change', applySort);
   applyFilters();
 

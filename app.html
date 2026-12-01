@@ -602,10 +602,15 @@
         </div>
       </div>
 
+      <div class="how-line">
+        <span class="mark" aria-hidden="true">&#167;</span>
+        <span>Open your link, shop as usual, and check out yourself &mdash; that&rsquo;s what keeps the cashback valid. Swipe or scroll sideways for more stores.</span>
+      </div>
+
       <div class="store-controls">
         <input type="search" id="storeSearch" placeholder="Search stores&hellip;" aria-label="Search stores" />
         <select id="sortSel" aria-label="Sort stores">
-          <option value="featured" selected>Featured</option>
+          <option value="" selected>Sort by</option>
           <option value="name">Name A&ndash;Z</option>
           <option value="cat">Category</option>
           <option value="pct">Highest % back</option>
@@ -636,19 +641,9 @@
           <option value="SK">Slovakia</option>
           <option value="ALL">All countries</option>
         </select>
+        <button type="button" id="featuredToggle" class="sb-toggle" aria-pressed="true">Featured</button>
         <button type="button" id="sbToggle" class="sb-toggle" aria-pressed="false">Small business</button>
         <button type="button" id="adultToggle" class="sb-toggle" aria-pressed="false">Adult products</button>
-      </div>
-
-      <div class="how-line">
-        <span class="mark" aria-hidden="true">&#167;</span>
-        <span>Open your link, shop as usual, and check out yourself &mdash; that&rsquo;s what keeps the cashback valid. Swipe or scroll sideways for more stores.</span>
-      </div>
-
-      <div class="picks" id="picksBox">
-        <h3 class="picks-title">This week&rsquo;s picks</h3>
-        <p class="picks-offer">Cyber Week standouts, ranked by what you earn. <strong>Founding offer:</strong> the first 25 members earn <strong>100% of their first confirmed commission</strong> &mdash; <strong>22 founding slots left.</strong></p>
-        <div class="picks-grid" id="picks"></div>
       </div>
 
       <div class="stores" id="stores"></div>
@@ -1094,24 +1089,6 @@
     storesEl.appendChild(card);
   });
 
-  // ---- This week's picks: the strongest member rates in the catalog ----
-  var PICK_NAMES = ['GearUP', 'NordVPN', 'ShedRX', 'Signos', 'Adwave', 'Abelssoft Int', 'Magzter', 'THE ORFY', 'CrispyVPN', 'Phone.com', 'Mimi Panda', 'Thrivous', 'FlexClip', 'Arq8', 'Daybreak'];
-  var picksEl = document.getElementById('picks');
-  if (picksEl) {
-    PICK_NAMES.forEach(function(nm){
-      var p = null;
-      programs.forEach(function(q){ if (q.name === nm) p = q; });
-      if (!p) return;
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'pick';
-      b.innerHTML = '<span class="pname">' + esc(p.name) + '</span>' +
-        '<span class="prate"><span class="pk">You earn</span>' + esc(p.you) + '</span>';
-      b.addEventListener('click', function(){ window.open(buildLink(p.template), '_blank', 'noopener'); });
-      picksEl.appendChild(b);
-    });
-  }
-
   var countrySel = document.getElementById('countrySel');
   var catSel = document.getElementById('catSel');
   var storeCount = document.getElementById('storeCount');
@@ -1200,7 +1177,16 @@
   document.getElementById('adultCancel').addEventListener('click', function(){ adultModal.hidden = true; });
   adultModal.addEventListener('click', function(e){ if (e.target === adultModal) adultModal.hidden = true; });
   storeSearch.addEventListener('input', function(){ if (adultMode) exitAdultMode(); applyFilters(); });
-  sortSel.addEventListener('change', applySort);
+  var featuredToggle = document.getElementById('featuredToggle');
+  featuredToggle.addEventListener('click', function(){
+    sortSel.value = '';
+    featuredToggle.setAttribute('aria-pressed', 'true');
+    applySort();
+  });
+  sortSel.addEventListener('change', function(){
+    featuredToggle.setAttribute('aria-pressed', sortSel.value === '' ? 'true' : 'false');
+    applySort();
+  });
   applyFilters();
 
   function refreshPanel(i){

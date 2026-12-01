@@ -1305,6 +1305,9 @@
           } else if (res.body && res.body.error === 'session_required') {
             payoutBtn.disabled = false;
             payoutMsg.textContent = 'Your session expired \u2014 log in again, then request your payout.';
+          } else if (res.body && res.body.error === 'email_not_verified') {
+            payoutBtn.disabled = false;
+            payoutMsg.textContent = 'Confirm your email first \u2014 look for the confirmation link in your inbox, then request your payout.';
           } else {
             payoutBtn.disabled = false;
             payoutMsg.textContent = 'That didn\u2019t go through — try again in a moment.';

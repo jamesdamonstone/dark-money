@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.strangefawkes.darkmoney",
+      "sha256_cert_fingerprints": [
+        "11:66:50:0A:88:A2:78:61:D9:75:1F:FE:15:84:00:02:E0:EF:C3:0C:29:7A:36:96:05:5B:7D:D9:E1:20:99:18",
+        "29:F2:E3:73:FB:51:DC:98:01:E0:DA:29:05:DB:E8:C6:15:3C:5E:B4:83:1B:E2:97:91:C9:CE:6E:BC:7B:0F:83"
+      ]
+    }
+  }
+]

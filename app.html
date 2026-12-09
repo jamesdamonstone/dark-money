@@ -392,7 +392,7 @@
       <div class="modal-card">
         <h2 id="infoModalTitle">How loyalty &amp; referrals work</h2>
         <h3>Loyalty streak</h3>
-        <p>Check in once a day to grow your share of every commission: +0.1% on day 2, then +0.1% more each week you keep the streak alive, up to +5%.</p>
+        <p>Just open Dark Money once a day &mdash; check-in is automatic. Your streak grows your share of every commission: +0.1% on day 2, then +0.1% more each week you keep the streak alive, up to +5%.</p>
         <p>Miss a day and the streak starts over &mdash; only the streak. Your referral bonus is never touched.</p>
         <h3>Referral bonus</h3>
         <p>Share your invite link from Account. Every 20 members you referred who complete a confirmed purchase adds a permanent +0.1% to your share, up to +5% more. Signing up alone doesn&rsquo;t count &mdash; a referral counts once they&rsquo;ve bought and the purchase is confirmed.</p>
@@ -1798,11 +1798,11 @@
     }).join('');
     var next = document.getElementById('loyNext');
     if (j.lapsed) {
-      next.textContent = 'Your streak reset after a missed day \u2014 check in today to start a new one.';
+      next.textContent = 'Your streak reset after a missed day \u2014 today starts a new one.';
     } else if (streakBonus >= 5) {
-      next.textContent = 'Max bonus reached \u2014 keep checking in daily to hold it.';
+      next.textContent = 'Max bonus reached \u2014 keep coming back daily to hold it.';
     } else if (streak < 2) {
-      next.textContent = 'Check in again tomorrow for your first +0.1%.';
+      next.textContent = 'Come back tomorrow for your first +0.1%.';
     } else {
       var toNext = 7 - ((streak - 2) % 7);
       next.textContent = 'Next +0.1% in ' + toNext + (toNext === 1 ? ' day' : ' days') + ' \u2014 don\u2019t miss a day.';
@@ -1810,7 +1810,7 @@
     var btn = document.getElementById('loyCheckinBtn');
     if (j.checked_today) {
       btn.disabled = true;
-      btn.textContent = '\u2713 Checked in today \u2014 come back tomorrow';
+      btn.textContent = '\u2713 Checked in automatically today \u2014 come back tomorrow';
       btn.classList.add('done');
     } else {
       btn.disabled = false;

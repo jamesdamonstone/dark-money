@@ -1,7 +1,7 @@
 // Dark Money service worker — app-shell cache only.
 // API calls (dark-money-api.netlify.app) are NEVER cached: balances and
 // sessions must always be live. Bump VERSION to invalidate the shell.
-const VERSION = 'dm-shell-v3';
+const VERSION = 'dm-shell-v4';
 const SHELL = [
   './app.html',
   './manifest.webmanifest',

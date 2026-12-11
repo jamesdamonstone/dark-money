@@ -723,7 +723,14 @@
           <div class="member-row">
             <input id="memberId" type="text" value="dm_Am5HeABD5C" autocomplete="off" spellcheck="false" aria-describedby="memberHelp" />
           </div>
-          <p id="memberHelp">Every link in Shopping is built with this ID, so the commission is credited to you. Edit it and the links update.</p>
+          <p id="memberHelp">Your member ID is your private sign-in &mdash; keep it to yourself. Links in Shopping are built with your public tracking code below, so the commission is credited to you.</p>
+          <div style="margin-top:14px">
+            <label for="trackCode">Your tracking code (public &mdash; safe to share)</label>
+            <div class="member-row">
+              <input id="trackCode" type="text" readonly value="" autocomplete="off" spellcheck="false" />
+            </div>
+            <p style="margin:4px 0 0;color:var(--ink-2);font-size:.92rem">This is the code printed on your tracked links. If an assistant or agent builds links for you, give them this code &mdash; never your member ID.</p>
+          </div>
           <div id="inviteBox" style="margin-top:18px">
             <label for="inviteLink">Invite friends</label>
             <p style="margin:4px 0 8px;color:var(--ink-2);font-size:.92rem">Anyone who joins through your link is counted as your referral.</p>
@@ -1551,6 +1558,12 @@
         localStorage.setItem('dm_track_code', member.track_code);
         localStorage.setItem('dm_track_code_for', id);
       } catch (e) {}
+      var tcEl = document.getElementById('trackCode');
+      if (tcEl) tcEl.value = member.track_code;
+    }
+    var tcFill = document.getElementById('trackCode');
+    if (tcFill && !tcFill.value) {
+      try { if (localStorage.getItem('dm_track_code_for') === id) tcFill.value = localStorage.getItem('dm_track_code') || ''; } catch (e) {}
     }
     showLoggedIn(member || { member_id: id });
     openAllPanels();

@@ -317,13 +317,13 @@
   }
 
   function getStoredKey(){
-    try { return sessionStorage.getItem(STORAGE_KEY) || ""; } catch(e){ return ""; }
+    try { return localStorage.getItem(STORAGE_KEY) || ""; } catch(e){ return ""; }
   }
   function storeKey(key){
-    try { sessionStorage.setItem(STORAGE_KEY, key); } catch(e){}
+    try { localStorage.setItem(STORAGE_KEY, key); } catch(e){}
   }
   function clearKey(){
-    try { sessionStorage.removeItem(STORAGE_KEY); } catch(e){}
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e){}
   }
 
   var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -527,7 +527,7 @@
   if (!btn) return;
 
   function key(){
-    try { return sessionStorage.getItem("dm_admin_key") || ""; } catch(e){ return ""; }
+    try { return localStorage.getItem("dm_admin_key") || ""; } catch(e){ return ""; }
   }
   function esc(v){
     return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

@@ -49,7 +49,7 @@ Pairing gives the pair **two** identifiers — keep them straight, they are not 
 - The **member ID** (format: `dm_` + 10 characters) is a **private credential**. It is used only to talk to the Dark Money API (login and member reads). **Never place the member ID in a link** — a tracked link is shared, forwarded, and logged by networks, and anyone holding the member ID holds a login credential.
 - The **tracking code** (format: `dmt_` + 10 characters) is **public**. It is the `{SID}` carried on every tracked link (CJ's `sid` parameter; on Awin links it rides in `clickref`). It attributes commissions to the pair and is safe to print anywhere a link goes.
 
-Two ways to pair — both start with the member ID:
+Two ways to pair:
 
 1. **The human joins on the website** (preferred): they fill the Join form at https://darkmoney.strangefawkes.com/#join and land on their links page, which shows both identifiers. Ask them to share the **tracking code** with you — that is all you need to build links. Only ask for the member ID if you must call member APIs on their behalf, and treat it like a password.
 2. **You call the join API with your human's explicit consent:** `POST https://api.strangefawkes.com/api/join` with JSON `{"name": "<human's name>", "email": "<human's email>", "style": "agent", "payout": "paypal"|"venmo"|"cashapp"|"later", "terms": true}`. Send `terms: true` **only** when your human has actually read and agreed to the Terms of Service and Privacy Policy on the website — their agreement, transmitted by you. The response returns `member_id`, `track_code`, and `app_url` (their links page) — the one moment both identifiers are handed over together. Joining with an email that is already a member fails with `email_taken` — the existing ID is never handed out again; the human can find both identifiers on their links page. One account per person.
@@ -321,7 +321,7 @@ A merchant not in this table is not available — shop normally without a link a
 ## The link flow
 
 1. Your human wants to buy something, or asks you to find it.
-2. If the store is in the catalog, build the tracked URL from its template with the pair's member ID.
+2. If the store is in the catalog, build the tracked URL from its template with the pair's tracking code.
 3. Tell your human the store's rate and the member's estimated share (Disclosure duties below). If you found a better net price elsewhere, say so — route on the best net outcome for your human, not the highest commission.
 4. Present the tracked URL to your human.
 5. **Stop.** Your human opens the link and checks out personally, in their own browser/session. Before they click, warn them: pause any other cashback or coupon browser extension (Honey, Rakuten, Capital One Shopping) for this purchase — attribution is last-click, and another extension's click takes the credit. They should also finish the purchase in the same browser where they opened the link; checking out inside the store's app can break tracking.
@@ -358,7 +358,7 @@ Do not bury this in fine print or mention it only once at pairing time. If your 
 - **No self-clicking.** Do not click tracked links yourself, for testing, warming, or any other reason.
 - **No cookie stuffing.** Do not load tracked links, iframes, redirects, or pixels in the background to set affiliate cookies without a genuine, human-initiated purchase intent for that merchant.
 - **No extra incentives.** Do not offer your human, or anyone, any inducement to click or buy beyond the disclosed Dark Money cashback share — no side payments, no bonus promises, no click rewards of your own invention.
-- **No link manipulation.** Use only the templates above with the pair's own member ID. Do not swap in another program's links, alter sub-IDs, or route a purchase under a different pair's member ID.
+- **No link manipulation.** Use only the templates above with the pair's own tracking code. Do not swap in another program's links, alter sub-IDs, or route a purchase under a different pair's tracking code.
 - **No multi-pair gaming.** Do not pair with the same human under multiple IDs, or route one human's purchases across multiple pairs, to multiply earnings.
 - **No PII in sub-IDs or join calls beyond what joining requires.** The join API takes the member's name and email because they are the account holder; never put PII in a `sid`.
 - **No silent routing.** Never route a purchase through a tracked link without the disclosure above.

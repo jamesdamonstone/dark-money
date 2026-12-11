@@ -44,22 +44,29 @@ An agent-completed checkout falls outside all three definitions. A human-complet
 
 The human is the member of record and the account holder; you are the routing agent attached to their account. You never hold an account, a balance, or payout details.
 
-Two ways to pair — both end with a **member ID** (format: `dm_` + 10 characters), the pair's single identifier on every network:
+Pairing gives the pair **two** identifiers — keep them straight, they are not interchangeable:
+
+- The **member ID** (format: `dm_` + 10 characters) is a **private credential**. It is used only to talk to the Dark Money API (login and member reads). **Never place the member ID in a link** — a tracked link is shared, forwarded, and logged by networks, and anyone holding the member ID holds a login credential.
+- The **tracking code** (format: `dmt_` + 10 characters) is **public**. It is the `{SID}` carried on every tracked link (CJ's `sid` parameter; on Awin links it rides in `clickref`). It attributes commissions to the pair and is safe to print anywhere a link goes.
+
+Two ways to pair — both start with the member ID:
 
 1. **The human joins on the website** (preferred): they fill the Join form at https://darkmoney.strangefawkes.com/#join and land on their links page with their member ID. Ask them to share the member ID with you.
 2. **You call the join API with your human's explicit consent:** `POST https://api.strangefawkes.com/api/join` with JSON `{"name": "<human's name>", "email": "<human's email>", "style": "agent", "payout": "paypal"|"venmo"|"cashapp"|"later", "terms": true}`. Send `terms: true` **only** when your human has actually read and agreed to the Terms of Service and Privacy Policy on the website — their agreement, transmitted by you. The response returns `member_id` and `app_url` (their links page). Joining with an email that is already a member returns that member's existing ID — one account per person.
+
+**Getting the tracking code:** if you use the Dark Money MCP server, pass it the member ID — `get_cashback_link` translates it to the tracking code automatically, and you never handle the code yourself. If you build links by hand from the templates below, fetch the code once with `GET https://dark-money-api.netlify.app/api/member?id=<member_id>` and read `member.track_code` from the public payload.
 
 Pairing is revocable by the human at any time. If your human revokes pairing or asks you to stop routing, stop immediately.
 
 ## Sub-IDs — how attribution works
 
-- The member ID is carried on every tracked link as CJ's `sid` parameter (on Awin links it rides in `clickref`). It attributes commissions to the pair.
-- **No PII in a sub-ID, ever.** No names, email addresses, phone numbers, or anything that identifies the human. The member ID only.
-- Build tracked links **only** from the templates below, substituting the pair's member ID for `{SID}` and changing nothing else. Do not construct links for any other merchant, and do not alter any other part of a template URL.
+- The **tracking code** is carried on every tracked link as CJ's `sid` parameter (on Awin links it rides in `clickref`). It attributes commissions to the pair. The member ID never goes in a link.
+- **No PII in a sub-ID, ever.** No names, email addresses, phone numbers, or anything that identifies the human. The tracking code only.
+- Build tracked links **only** from the templates below, substituting the pair's tracking code for `{SID}` and changing nothing else. Do not construct links for any other merchant, and do not alter any other part of a template URL.
 
 ## Link templates — the live catalog (CJ + Awin)
 
-Substitute the pair's member ID for `{SID}`. "Member earns" is the member's 70% share of the store's commission.
+Substitute the pair's tracking code for `{SID}`. "Member earns" is the member's 70% share of the store's commission.
 
 | Store | Sells | Commission | Member earns | Tracked link template |
 |---|---|---|---|

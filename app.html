@@ -1157,6 +1157,19 @@
 
   function currentSid(){
     var v = (memberInput.value || '').trim();
+    // Tracking codes (Dec 11, 2026): links carry the member's PUBLIC
+    // tracking code (dmt_…) as the SID — never the member ID, which is a
+    // login credential. The code is cached whenever a member/session
+    // payload arrives (see applyMember). Fallbacks, in order: a tracking
+    // code typed directly, the cached code for the current member, then
+    // the current value itself (first paint, before any payload lands).
+    if (/^dmt_[A-Za-z0-9]{10}$/.test(v)) return v;
+    try {
+      var code = localStorage.getItem('dm_track_code') || '';
+      var codeFor = localStorage.getItem('dm_track_code_for') || '';
+      var mid = /^dm_[A-Za-z0-9]{10}$/.test(v) ? v : (localStorage.getItem('dm_member_id') || '');
+      if (mid && codeFor === mid && /^dmt_[A-Za-z0-9]{10}$/.test(code)) return code;
+    } catch (e) {}
     return v || 'dm_Am5HeABD5C';
   }
   function buildLink(template){
@@ -1531,6 +1544,14 @@
   function applyMember(id, member){
     memberInput.value = id;
     try { localStorage.setItem('dm_member_id', id); } catch (e) {}
+    // Cache the public tracking code for this member (Dec 11, 2026) so
+    // currentSid() can put it — not the member ID — in tracked links.
+    if (member && /^dmt_[A-Za-z0-9]{10}$/.test(member.track_code || '')) {
+      try {
+        localStorage.setItem('dm_track_code', member.track_code);
+        localStorage.setItem('dm_track_code_for', id);
+      } catch (e) {}
+    }
     showLoggedIn(member || { member_id: id });
     openAllPanels();
   }
@@ -1935,6 +1956,8 @@
     if (getToken()) { try { fetch(API + '/logout', { method: 'POST', headers: authHeaders() }); } catch (e) {} }
     clearToken();
     try { localStorage.removeItem('dm_member_id'); } catch (e) {}
+    try { localStorage.removeItem('dm_track_code'); } catch (e) {}
+    try { localStorage.removeItem('dm_track_code_for'); } catch (e) {}
     try { localStorage.removeItem('dm_member_email'); } catch (e) {}
     window.location.hash = '';
     window.location.reload();

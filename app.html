@@ -1527,14 +1527,23 @@
       loginState.textContent = 'Logged in. Your links below are credited to ' + member.member_id + '.';
     }
     if (member && member.member_id) {
-      var inviteLink = document.getElementById('inviteLink');
-      if (inviteLink) inviteLink.value = 'https://darkmoney.strangefawkes.com/?ref=' + (member.ref_code || member.member_id);
-      var inviteCount = document.getElementById('inviteCount');
-      if (inviteCount && typeof member.referral_count === 'number') {
-        var refNames = (member.referrals || []).map(function(r){ return r.name; }).filter(Boolean);
-        inviteCount.textContent = member.referral_count === 0
-          ? 'No referrals yet \u2014 share your link to get started.'
-          : 'Referrals: ' + member.referral_count + (refNames.length ? ' (' + refNames.join(', ') + ')' : '');
+      // Referral link (Dec 12, 2026): built ONLY from the member's public
+      // referral code (dmr_…). The member ID is a private login credential
+      // and must never appear in a link — a member with no ref_code gets
+      // no invite block at all, never an ID-based fallback link.
+      var inviteBox = document.getElementById('inviteBox');
+      var refCode = (member.ref_code && /^dmr_[A-Za-z0-9]+$/.test(member.ref_code)) ? member.ref_code : '';
+      if (inviteBox) inviteBox.style.display = refCode ? '' : 'none';
+      if (refCode) {
+        var inviteLink = document.getElementById('inviteLink');
+        if (inviteLink) inviteLink.value = 'https://darkmoney.strangefawkes.com/?ref=' + refCode;
+        var inviteCount = document.getElementById('inviteCount');
+        if (inviteCount && typeof member.referral_count === 'number') {
+          var refNames = (member.referrals || []).map(function(r){ return r.name; }).filter(Boolean);
+          inviteCount.textContent = member.referral_count === 0
+            ? 'No referrals yet \u2014 share your link to get started.'
+            : 'Referrals: ' + member.referral_count + (refNames.length ? ' (' + refNames.join(', ') + ')' : '');
+        }
       }
     }
     refreshPayout();

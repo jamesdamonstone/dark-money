@@ -565,7 +565,7 @@
           <p style="margin:0;color:var(--ink-2)">No purchases tracked yet &mdash; when a store reports a purchase made through one of your links, it shows up here with your cashback.</p>
         </div>
       </div>
-      <div class="activity">
+      <div class="activity" id="clickActivity">
         <div class="act-row">
           <span class="dot empty" aria-hidden="true"></span>
           <div class="main">
@@ -1051,7 +1051,6 @@
     { name: "PandaHall", cat: "General", commission: "2%", commissionNote: "per sale · CJ", you: "1.4%", template: "https://www.anrdoezrs.net/click-101932824-15734226?sid={SID}", regions: ["GLOBAL"] },
     { name: "Paternity Lab", cat: "Health", commission: "30%", commissionNote: "per sale · CJ", you: "21%", template: "https://www.anrdoezrs.net/click-101932824-15736233?sid={SID}", regions: ["US"] },
     { name: "Perfumania", cat: "Beauty", commission: "4%", commissionNote: "per sale · CJ", you: "2.8%", template: "https://www.anrdoezrs.net/click-101932824-15733833?sid={SID}", regions: ["US"] },
-    { name: "Restoro", cat: "Tech", commission: "100%", commissionNote: "per sale · CJ", you: "70%", template: "https://www.anrdoezrs.net/click-101932824-14102055?sid={SID}", regions: ["GLOBAL"] },
     { name: "SellerSprite", cat: "Tech", commission: "20%", commissionNote: "per sale · CJ", you: "14%", template: "https://www.anrdoezrs.net/click-101932824-17366042?sid={SID}", regions: ["GLOBAL"] },
     { name: "The Ayurveda Experience", cat: "Beauty", commission: "15%", commissionNote: "per sale · CJ", you: "10.5%", template: "https://www.anrdoezrs.net/click-101932824-15736634?sid={SID}", regions: ["GLOBAL"] },
     { name: "Zepter Europe", cat: "Home & garden", commission: "5%", commissionNote: "per sale · CJ", you: "3.5%", template: "https://www.anrdoezrs.net/click-101932824-16985960?sid={SID}", regions: ["CZ"] },
@@ -1896,6 +1895,21 @@
     }
   }
   function money(n){ return '$' + (Number(n) || 0).toFixed(2); }
+  function loadClicks(memberId){
+    fetch(API + '/clicks', { headers: authHeaders() })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (!j || !j.ok || !j.clicks || !j.clicks.length) return;
+        var box = document.getElementById('clickActivity');
+        if (!box) return;
+        var rows = j.clicks.map(function(c){
+          var d = c.ts ? new Date(c.ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+          return '<div class="act-row"><span class="dot" aria-hidden="true"></span><div class="main"><div class="title">' + esc(c.store || 'Store') + ' &mdash; tracked link ' + (c.kind === 'copy' ? 'copied' : 'opened') + '</div><div class="meta">' + esc(d) + '</div></div><span class="pill live">Tracked</span></div>';
+        }).join('');
+        box.innerHTML = rows + box.innerHTML;
+      })
+      .catch(function(){});
+  }
   function loadPurchases(memberId){
     fetch(API + '/purchases?id=' + encodeURIComponent(memberId), { headers: authHeaders() })
       .then(function(r){ return r.json(); })
@@ -1934,6 +1948,7 @@
           }
         }
         refreshPayout();
+        loadClicks(memberId);
       })
       .catch(function(){});
   }
@@ -2140,6 +2155,15 @@
       }
       var refParam = '';
       try { refParam = new URLSearchParams(window.location.search).get('ref') || ''; } catch (e) {}
+      try {
+        var storeParam = new URLSearchParams(window.location.search).get('store') || '';
+        if (storeParam) {
+          storeSearch.value = storeParam;
+          if (typeof showTab === 'function') showTab('shopping');
+          applyFilters();
+          storeSearch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } catch (e) {}
       if (/^(dm_[A-Za-z0-9]{10}|dmr_[A-Za-z0-9]{8})$/.test(refParam)) payload.ref = refParam;
       payload.remember = true;
       wallJoinBtn.disabled = true;
@@ -2410,13 +2434,18 @@
     hint.hidden = false;
   }
   btn.addEventListener('click', function () {
-    if (deferred) {
-      deferred.prompt();
-      deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
-    } else if (isIOS && hint) {
-      hint.textContent = 'To install: tap the Share button in Safari, then "Add to Home Screen".';
-      hint.hidden = false;
-    }
+    try {
+      if (deferred) {
+        var d = deferred; deferred = null;
+        d.prompt();
+        if (d.userChoice && d.userChoice.then) d.userChoice.then(function () { btn.hidden = true; }, function () {});
+      } else if (hint) {
+        hint.textContent = isIOS
+          ? 'To install: tap the Share button in Safari, then "Add to Home Screen".'
+          : 'To install: open the Chrome menu and choose "Install app" or "Add to Home Screen".';
+        hint.hidden = false;
+      }
+    } catch (e) { /* an install hiccup must never break the page */ }
   });
 })();
 </script>

@@ -1075,7 +1075,7 @@
     document.querySelectorAll('a[href="#how"], a[href="#local"], a[href="#join"]').forEach(function (a) {
       a.addEventListener('click', function () { setMode('human', false); });
     });
-    if (/(^#)(how|local|join|humans)/.test(window.location.hash || '')) setMode('human', false); else setMode('agent', false);
+    if (/(^#)(agents|agent-resources)/.test(window.location.hash || '')) setMode('agent', false); else setMode('human', false);
   })();
 </script>
 <script>

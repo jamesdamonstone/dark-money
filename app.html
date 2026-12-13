@@ -1942,7 +1942,7 @@
               return '<div class="act-row">' +
                 '<span class="dot" aria-hidden="true"></span>' +
                 '<div class="main"><div class="title">' + esc(pu.store) + '</div>' +
-                '<div class="meta">' + (d ? esc(d) + ' &middot; ' : '') + 'Spent ' + money(pu.sale_amount) + ' &middot; cashback ' + money(pu.member_share) + '</div></div>' +
+                '<div class="meta">' + (d ? esc(d) + ' &middot; ' : '') + (pu.tier_bonus ? 'Tier bonus &middot; from a member you brought in &middot; ' + money(pu.member_share) : 'Spent ' + money(pu.sale_amount) + ' &middot; cashback ' + money(pu.member_share)) + '</div></div>' +
                 '<span class="pill">' + (pill[pu.status] || 'Pending') + '</span></div>';
             }).join('');
           }

@@ -476,8 +476,33 @@
       <button type="button" class="app-tab is-active" id="tabbtn-shopping" data-tab="shopping" role="tab" aria-selected="true">Shopping</button>
       <button type="button" class="app-tab" id="tabbtn-local" data-tab="local" role="tab" aria-selected="false">Local</button>
       <button type="button" class="app-tab" id="tabbtn-wallet" data-tab="wallet" role="tab" aria-selected="false">Wallet</button>
+      <button type="button" class="app-tab" id="tabbtn-play" data-tab="play" role="tab" aria-selected="false" style="display:none">Play &amp; Earn</button>
       <button type="button" class="app-tab" id="tabbtn-account" data-tab="account" role="tab" aria-selected="false">Account</button>
     </nav>
+
+    <!-- Play & Earn -->
+    <section class="tab-panel" id="panel-play" hidden aria-labelledby="playTitle">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="playTitle">Play &amp; Earn</h2>
+          <p>Play games and complete offers from our partners. Earnings land in your Wallet as pending cashback at your share rate, and confirm once the partner pays.</p>
+        </div>
+      </div>
+
+      <div class="promo-card">
+        <h3>Torox</h3>
+        <p style="margin:0 0 10px;color:var(--ink-2)">Games and app offers. Rewards in the wall are shown as <strong style="color:var(--ink)">Cash</strong> &mdash; what reaches your Wallet is real dollars: your share of what each completed offer pays.</p>
+        <button type="button" class="btn" id="toroxWallBtn">Open Torox offers</button>
+        <p id="toroxWallMsg" style="margin:10px 0 0;color:var(--ink-2)"></p>
+      </div>
+
+      <div class="promo-card">
+        <h3>AdGem</h3>
+        <p style="margin:0;color:var(--ink-2)">More games and offers. This wall is in final review and opens soon.</p>
+      </div>
+
+      <p class="wallet-note"><strong>How it pays:</strong> completed offers appear under Wallet &rarr; Activity as pending, confirm after the partner&rsquo;s checks clear, and count toward the same $20 payout threshold as store cashback.</p>
+    </section>
 
     <!-- Wallet -->
     <section class="tab-panel" id="panel-wallet" hidden aria-labelledby="walletTitle">
@@ -1572,6 +1597,8 @@
     loginForm.style.display = 'block';
     memberBox.style.display = 'none';
     loginState.textContent = '';
+    var playTabBtnOut = document.getElementById('tabbtn-play');
+    if (playTabBtnOut) playTabBtnOut.style.display = 'none';
     refreshPayout();
   }
 
@@ -1593,6 +1620,8 @@
       try { if (localStorage.getItem('dm_track_code_for') === id) tcFill.value = localStorage.getItem('dm_track_code') || ''; } catch (e) {}
     }
     showLoggedIn(member || { member_id: id });
+    var playTabBtn = document.getElementById('tabbtn-play');
+    if (playTabBtn) playTabBtn.style.display = (member && member.offerwall_blocked) ? 'none' : '';
     openAllPanels();
   }
 
@@ -2381,13 +2410,37 @@
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !modal.hidden) close(); });
   })();
 
+  /* ---------- play & earn ---------- */
+  (function(){
+    var wallBtn = document.getElementById('toroxWallBtn');
+    if (!wallBtn) return;
+    var wallMsg = document.getElementById('toroxWallMsg');
+    wallBtn.addEventListener('click', function(){
+      if (!getToken()) { wallMsg.textContent = 'Sign in to open the wall.'; return; }
+      wallBtn.disabled = true;
+      wallMsg.textContent = 'Opening\u2026';
+      var h = authHeaders();
+      h['Content-Type'] = 'application/json';
+      fetch(API + '/offerwall/torox/session', { method: 'POST', headers: h, body: '{}' })
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          wallBtn.disabled = false;
+          if (j && j.ok && j.wall_url) { wallMsg.textContent = ''; window.open(j.wall_url, '_blank', 'noopener'); }
+          else if (j && j.error === 'offerwall_blocked') { wallMsg.textContent = 'Play & Earn is not available on this account.'; }
+          else { wallMsg.textContent = 'The wall is not available yet \u2014 please try again soon.'; }
+        })
+        .catch(function(){ wallBtn.disabled = false; wallMsg.textContent = 'Could not reach the wall \u2014 please try again.'; });
+    });
+  })();
+
   /* ---------- tabs ---------- */
   var tabBtns = document.querySelectorAll('.app-tab');
   var panels = {
     shopping: document.getElementById('panel-shopping'),
     wallet: document.getElementById('panel-wallet'),
     account: document.getElementById('panel-account'),
-    local: document.getElementById('panel-local')
+    local: document.getElementById('panel-local'),
+    play: document.getElementById('panel-play')
   };
   function showTab(name){
     if (name === 'local') initLocal();

@@ -206,7 +206,7 @@
   .cat-tag{display:inline-block;margin-top:6px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);background:var(--panel-2);font-size:.72rem;font-weight:600;letter-spacing:.02em}
   .store-controls input[type="search"]:focus, .store-controls select:focus{outline:2px solid var(--brass-dim);outline-offset:1px;border-color:var(--brass)}
   .stores{
-    display:flex;gap:14px;overflow-x:auto;padding:4px 2px 16px;
+    display:flex;gap:10px;overflow-x:auto;padding:4px 2px 16px;
     scroll-snap-type:x proximity;align-items:flex-start;
     scrollbar-width:thin;scrollbar-color:var(--brass-dim) transparent;
   }
@@ -217,27 +217,27 @@
     background:var(--panel);
     border:1px solid var(--line);
     border-radius:12px;
-    padding:14px;
+    padding:11px;
     display:flex;flex-direction:column;
-    flex:0 0 228px;max-width:228px;
+    flex:0 0 196px;max-width:196px;
     scroll-snap-align:start;
   }
   .store.no-match{display:none}
   .store h3{
     font-family:"Cinzel", Georgia, serif;
-    font-size:.98rem;font-weight:600;letter-spacing:.02em;
+    font-size:.92rem;font-weight:600;letter-spacing:.02em;
     margin:0;line-height:1.25;color:var(--ink);
   }
   .store .net{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin-top:4px}
-  .rates{margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .rate{background:#0e0c0a;border:1px solid var(--line-soft);border-radius:8px;padding:8px 10px}
+  .rates{margin:8px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .rate{background:#0e0c0a;border:1px solid var(--line-soft);border-radius:8px;padding:6px 8px}
   .rate .k{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:700}
-  .rate .v{font-size:.97rem;font-weight:700;margin-top:2px;color:var(--ink)}
+  .rate .v{font-size:.92rem;font-weight:700;margin-top:2px;color:var(--ink)}
   .rate.you .v{color:var(--brass-bright)}
   .rate .note{font-size:.78rem;color:var(--ink-3);font-weight:400}
-  .store-actions{margin-top:auto;padding-top:12px;display:flex;gap:8px;align-items:center}
+  .store-actions{margin-top:auto;padding-top:9px;display:flex;gap:6px;align-items:center}
   .store{cursor:pointer}
-  .store-actions .btn{flex:1;padding:9px 8px;font-size:.86rem;min-height:40px}
+  .store-actions .btn{flex:1;padding:8px 6px;font-size:.82rem;min-height:38px}
   .btn{
     appearance:none;border:1px solid var(--brass-dim);
     background:var(--brass);color:#171204;
@@ -275,7 +275,7 @@
     .wrap{padding:0 16px 44px}
     header.top{padding-top:26px}
     .balances{grid-template-columns:1fr}
-    .store{flex-basis:68vw;max-width:68vw}
+    .store{flex-basis:54vw;max-width:54vw}
     .app-tabs{flex-wrap:wrap;border-radius:24px}
     .app-tab{flex:1 1 26%;font-size:.85rem;padding:10px 6px}
     .wallet{padding:18px}
@@ -622,7 +622,7 @@
           <option value="flat">Biggest flat payout</option>
         </select>
         <select id="catSel" aria-label="Filter by what stores sell">
-          <option value="ALL" selected>Everything they sell</option>
+          <option value="ALL" selected>Categories</option>
           <option value="Fashion">Fashion</option>
           <option value="Beauty">Beauty</option>
           <option value="Health">Health</option>

@@ -567,22 +567,6 @@
       </div>
       <div class="activity">
         <div class="act-row">
-          <span class="dot" aria-hidden="true"></span>
-          <div class="main">
-            <div class="title">NordVPN &mdash; tracked link issued</div>
-            <div class="meta">Member dm_Am5HeABD5C &middot; Issued Nov 19, 2026</div>
-          </div>
-          <span class="pill live">Live</span>
-        </div>
-        <div class="act-row">
-          <span class="dot" aria-hidden="true"></span>
-          <div class="main">
-            <div class="title">DHGate &mdash; tracked link issued</div>
-            <div class="meta">Member dm_Am5HeABD5C &middot; Issued Nov 19, 2026</div>
-          </div>
-          <span class="pill live">Live</span>
-        </div>
-        <div class="act-row">
           <span class="dot empty" aria-hidden="true"></span>
           <div class="main">
             <div class="title">Earnings</div>
@@ -721,7 +705,7 @@
         <div id="memberBox" style="display:none">
           <label for="memberId">Your member ID</label>
           <div class="member-row">
-            <input id="memberId" type="text" value="dm_Am5HeABD5C" autocomplete="off" spellcheck="false" aria-describedby="memberHelp" />
+            <input id="memberId" type="text" autocomplete="off" spellcheck="false" aria-describedby="memberHelp" />
           </div>
           <p id="memberHelp">Your member ID is your private sign-in &mdash; keep it to yourself. Links in Shopping are built with your public tracking code below, so the commission is credited to you.</p>
           <div style="margin-top:14px">
@@ -1212,7 +1196,7 @@
       var mid = /^dm_[A-Za-z0-9]{10}$/.test(v) ? v : (localStorage.getItem('dm_member_id') || '');
       if (mid && codeFor === mid && /^dmt_[A-Za-z0-9]{10}$/.test(code)) return code;
     } catch (e) {}
-    return v || 'dm_Am5HeABD5C';
+    return v || '';
   }
   function buildLink(template){
     return template.replace('{SID}', encodeURIComponent(currentSid()));

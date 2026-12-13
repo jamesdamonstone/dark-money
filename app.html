@@ -186,8 +186,8 @@
   .app-tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;margin:0 0 22px}
   .app-tab{
     flex:1;appearance:none;border:0;background:transparent;color:var(--ink-2);
-    font-family:"Cinzel",serif;font-weight:700;letter-spacing:.06em;font-size:.95rem;
-    padding:11px 10px;border-radius:999px;cursor:pointer;min-height:44px;
+    font-family:"Cinzel",serif;font-weight:700;letter-spacing:.04em;font-size:.95rem;
+    padding:11px 8px;border-radius:999px;cursor:pointer;min-height:44px;white-space:nowrap;
   }
   .app-tab:hover{color:var(--ink)}
   .app-tab.is-active{background:var(--brass);color:#171204}
@@ -276,7 +276,8 @@
     header.top{padding-top:26px}
     .balances{grid-template-columns:1fr}
     .store{flex-basis:68vw;max-width:68vw}
-    .app-tab{font-size:.85rem;padding:10px 6px}
+    .app-tabs{flex-wrap:wrap;border-radius:24px}
+    .app-tab{flex:1 1 26%;font-size:.85rem;padding:10px 6px}
     .wallet{padding:18px}
     .brand-row{flex-direction:column;align-items:stretch}
     .member-box{min-width:0}

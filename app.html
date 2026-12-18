@@ -419,7 +419,7 @@
       <div class="wall-card">
         <h1 id="wallTitle">Dark Money</h1>
         <p class="wall-sub">Cashback you can trust. Members only &mdash; log in or join free.</p>
-        <div class="wall-offer"><strong>Founding offer:</strong> the first 25 members earn <strong>100% of their first confirmed commission</strong> &mdash; <strong>22 founding slots left.</strong></div>
+        <div class="wall-offer"><strong>Founding offer:</strong> the first 25 members earn <strong>100% of their first confirmed commission</strong> &mdash; <strong id="foundingSlots">25 founding slots left.</strong></div>
         <div class="wall-tabs" role="tablist" aria-label="Log in or join">
           <button type="button" class="wall-tab is-active" id="wallTabLogin" role="tab" aria-selected="true">Log in</button>
           <button type="button" class="wall-tab" id="wallTabJoin" role="tab" aria-selected="false">Join free</button>
@@ -1742,6 +1742,11 @@
   }
 
   var API = 'https://api.strangefawkes.com/api';
+  // Founding slots left, live from the API (static text above is the fallback).
+  fetch(API + '/founding').then(function(r){ return r.json(); }).then(function(d){
+    var el = document.getElementById('foundingSlots');
+    if (el && d && d.ok) el.textContent = d.left + (d.left === 1 ? ' founding slot left.' : ' founding slots left.');
+  }).catch(function(){});
   var loginForm = document.getElementById('loginForm');
   var memberBox = document.getElementById('memberBox');
   var pairLine = document.getElementById('pairLine');

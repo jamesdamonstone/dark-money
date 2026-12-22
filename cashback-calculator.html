@@ -65,10 +65,10 @@
   @media (max-width:560px){.calc-grid{grid-template-columns:1fr}}
   .calc label{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;
     text-transform:uppercase;color:var(--muted);margin:0 0 8px}
-  .calc input{width:100%;min-height:52px;background:var(--bg-2);border:1px solid var(--line);
+  .calc input,.calc select{width:100%;min-height:52px;background:var(--bg-2);border:1px solid var(--line);
     border-radius:10px;color:var(--text);font-family:inherit;font-size:17px;font-weight:600;
     padding:10px 14px}
-  .calc input:focus{border-color:var(--accent-dim);outline:none}
+  .calc input:focus,.calc select:focus{border-color:var(--accent-dim);outline:none}
   .results{margin-top:24px;border-top:1px solid var(--line-soft);padding-top:20px}
   .earn-label{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
     color:var(--muted);margin:0}
@@ -140,9 +140,8 @@
       <div class="calc" id="calc">
         <div class="calc-grid">
           <div>
-            <label for="storeInput">Store</label>
-            <input id="storeInput" list="storeList" value="NordVPN" autocomplete="off" />
-            <datalist id="storeList"></datalist>
+            <label for="storeSelect">Store</label>
+            <select id="storeSelect"></select>
           </div>
           <div>
             <label for="amountInput">Purchase ($)</label>
@@ -293,7 +292,7 @@ function findStore(q) {
   return null;
 }
 
-var storeInput = document.getElementById("storeInput");
+var storeSelect = document.getElementById("storeSelect");
 var amountInput = document.getElementById("amountInput");
 var earnOut = document.getElementById("earnOut");
 var splitOut = document.getElementById("splitOut");
@@ -301,15 +300,17 @@ var compareOut = document.getElementById("compareOut");
 var noteOut = document.getElementById("noteOut");
 var flatOut = document.getElementById("flatOut");
 var shopLink = document.getElementById("shopLink");
-var list = document.getElementById("storeList");
-STORES.forEach(function (s) {
+var sortedStores = STORES.slice().sort(function (a, b) { return a.n.toLowerCase() < b.n.toLowerCase() ? -1 : 1; });
+sortedStores.forEach(function (s) {
   var o = document.createElement("option");
   o.value = s.n;
-  list.appendChild(o);
+  o.textContent = s.n;
+  storeSelect.appendChild(o);
 });
+storeSelect.value = "NordVPN";
 
 function render() {
-  var s = findStore(storeInput.value);
+  var s = findStore(storeSelect.value);
   if (!s) return;
   var amt = parseFloat(amountInput.value);
   if (isNaN(amt) || amt < 0) amt = 0;
@@ -322,8 +323,7 @@ function render() {
   shopLink.href = "app.html?store=" + encodeURIComponent(s.n);
   shopLink.textContent = "Shop " + s.n + " in the app →";
 }
-storeInput.addEventListener("input", render);
-storeInput.addEventListener("change", render);
+storeSelect.addEventListener("change", render);
 amountInput.addEventListener("input", render);
 amountInput.addEventListener("change", render);
 render();

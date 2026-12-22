@@ -140,8 +140,9 @@
       <div class="calc" id="calc">
         <div class="calc-grid">
           <div>
-            <label for="storeSelect">Store</label>
-            <select id="storeSelect"></select>
+            <label for="storeSearch">Store</label>
+            <input id="storeSearch" type="search" placeholder="Search stores…" autocomplete="off" />
+            <select id="storeSelect" style="margin-top:8px"></select>
           </div>
           <div>
             <label for="amountInput">Purchase ($)</label>
@@ -301,17 +302,36 @@ var noteOut = document.getElementById("noteOut");
 var flatOut = document.getElementById("flatOut");
 var shopLink = document.getElementById("shopLink");
 var sortedStores = STORES.slice().sort(function (a, b) { return a.n.toLowerCase() < b.n.toLowerCase() ? -1 : 1; });
-sortedStores.forEach(function (s) {
-  var o = document.createElement("option");
-  o.value = s.n;
-  o.textContent = s.n;
-  storeSelect.appendChild(o);
-});
+var storeSearch = document.getElementById("storeSearch");
+function fillStores(filter) {
+  var keep = storeSelect.value;
+  var q = (filter || "").toLowerCase();
+  var matches = sortedStores.filter(function (s) { return !q || s.n.toLowerCase().indexOf(q) !== -1; });
+  var opts = [];
+  if (!matches.length) {
+    var none = document.createElement("option");
+    none.value = ""; none.textContent = "No stores match"; none.disabled = true;
+    opts.push(none);
+  } else {
+    matches.forEach(function (s) {
+      var o = document.createElement("option");
+      o.value = s.n;
+      o.textContent = s.n;
+      opts.push(o);
+    });
+  }
+  storeSelect.replaceChildren.apply(storeSelect, opts);
+  if (matches.length) {
+    storeSelect.value = matches.some(function (s) { return s.n === keep; }) ? keep : matches[0].n;
+  }
+}
+fillStores("");
 storeSelect.value = "NordVPN";
+storeSearch.addEventListener("input", function () { fillStores(storeSearch.value); render(); });
 
 function render() {
   var s = findStore(storeSelect.value);
-  if (!s) return;
+  if (!s) { earnOut.textContent = "\u2014"; splitOut.textContent = ""; compareOut.textContent = ""; noteOut.textContent = ""; flatOut.textContent = ""; return; }
   var amt = parseFloat(amountInput.value);
   if (isNaN(amt) || amt < 0) amt = 0;
   var r = compute(s, amt);
